@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy New Year greeting</title>
+<meta name="claude:search" content="An interactive Thai New Year greeting card. A man in a navy polo slides in holding a beer mug and clinks it with the visitor's mug; the visitor taps or drags their mug to toast (ชนแก้ว), then types a wish back. Plays a song as it opens. Navy blue night sky with gold and white, colourful fireworks, party lights and confetti.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600&family=Trirong:wght@400;500;600&display=swap">
+<style>
+:root{--navy:#0b1b42;--deep:#071230;--gold:#e2c27c;--pale:#f6e7bf;--white:#fff;--u:clamp(.2px,min(calc((100svh - 466px)/1050),calc((100vw - 40px)/1430)),.56px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--deep);color:var(--white);font:17px/1.65 Trirong,"Noto Serif Thai",serif;overflow-x:clip}
+[hidden]{display:none!important}
+main{position:relative;min-height:calc(100svh - 202px);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:12px;padding:66px 28px 32px;overflow:hidden;background:radial-gradient(90% 70% at 50% 62%,#1d3b80 0,var(--navy) 55%,var(--deep) 100%);text-align:center}
+main::before{content:"";position:absolute;inset:14px;border:1px solid var(--gold);outline:1px solid #e2c27c55;outline-offset:-6px;pointer-events:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+header,.stage,.reply{position:relative}
+h1{margin:0 0 12px;font:600 clamp(33px,7.4vw,74px)/1.1 "Bodoni Moda",Didot,"Times New Roman",serif;font-variation-settings:"opsz" 16;color:var(--gold);animation:fromL 1.3s cubic-bezier(.2,.8,.2,1) backwards}
+header p{margin:0 auto;font-size:clamp(17px,2.1vw,22px);line-height:1.7;max-width:38em;text-wrap:balance;text-shadow:0 0 6px var(--deep),0 0 14px var(--deep);animation:fromR 1.3s .15s cubic-bezier(.2,.8,.2,1) backwards}
+header p span{display:inline-block}
+@keyframes fromL{from{transform:translateX(-90vw);opacity:0}}
+@keyframes fromR{from{transform:translateX(90vw);opacity:0}}
+
+.stage{width:calc(var(--u)*1430);height:calc(var(--u)*1050);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;clip-path:inset(-100vh -100vw 0)}
+.stage:active{cursor:grabbing}
+.stage::before{content:"";position:absolute;left:43%;bottom:calc(var(--u)*-480);width:calc(var(--u)*1420);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 50% 50%,#b9ceffc0,#6f97ec80 40%,#3f68c240 75%),repeating-conic-gradient(from 4deg,#ff6f9c66 0 9deg,#ffd16655 9deg 18deg,#4fd8d055 18deg 27deg,#9b7bff66 27deg 36deg)}
+.stage::after{content:"";position:absolute;inset:auto -100vw 0;height:2px;background:var(--gold)}
+.stage img{position:absolute;height:auto;display:block;max-width:none;pointer-events:none}
+#dad{left:0;top:0;width:calc(var(--u)*1055);transform-origin:27% 100%}
+#mug{left:calc(var(--u)*1070);top:calc(var(--u)*338);width:calc(var(--u)*260);transform-origin:33% 97%}
+@media(min-width:760px){:root{--u:clamp(.2px,calc((100svh - 466px)/1050),.56px)}.stage{left:calc(var(--u)*30)}}
+@media(min-width:1160px){:root{--u:clamp(.2px,calc((100svh - 356px)/1050),.6px)}}
+
+.reply{width:min(100%,460px)}
+button{font:600 17px/1.2 Trirong,"Noto Serif Thai",serif;min-height:48px;padding:10px 30px;border-radius:99px;border:1px solid var(--gold);cursor:pointer;background:var(--gold);color:var(--deep)}
+button:hover{background:var(--pale)}
+button.line{background:none;color:var(--gold)}
+button.line:hover{background:#e2c27c22}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hint{margin:10px 0 0;font-size:15px;color:#d5def5}
+form,.sent{background:#fff;color:var(--navy);border-radius:14px;padding:18px;text-align:start;box-shadow:0 0 0 1px var(--gold),0 14px 40px #0006;animation:up .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+label{display:block;font-weight:600;font-size:16px;margin-bottom:4px}
+input,textarea{display:block;width:100%;font:16px/1.5 Trirong,"Noto Serif Thai",serif;color:var(--navy);background:#f4f6fc;border:1px solid #8e9cc4;border-radius:8px;padding:10px 12px;margin-bottom:12px;color-scheme:light}
+textarea{resize:vertical;min-height:84px}
+form :focus-visible,.sent :focus-visible{outline-color:#23468f;outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row button{flex:1 1 140px;padding-inline:12px}
+form .line,.sent .line{color:var(--navy);border-color:var(--navy)}
+form .line:hover,.sent .line:hover{background:#0b1b4212}
+#err{margin:10px 0 0;font-size:15px;color:#a3132a}
+.sent h2{margin:0 0 6px;font-size:20px;line-height:1.4}
+.sent blockquote{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sent p{margin:0 0 12px;font-size:15px}
+
+.song{position:relative;background:var(--deep);border-top:2px solid var(--gold);display:grid;place-items:center;min-height:200px}
+.song iframe,.song #player{display:block;width:min(100%,356px);height:200px;border:0}
+.song:has(a){min-height:0}
+.song a{color:var(--gold);padding:14px}
+#pop{z-index:3}
+#cover{position:fixed;inset:0;cursor:pointer;z-index:2;display:grid;place-items:center}
+body:not(.open) :is(header,.stage,.reply,.song){visibility:hidden}
+body:not(.open) header *{animation:none}
+.open #cover{display:none}
+@media(min-width:1160px){main{min-height:100svh}.song{position:absolute;right:28px;top:calc(100svh - 230px);width:280px;border:1px solid var(--gold)}}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before{animation:none!important}
+}
+</style>
+</head>
+<body>
+<script>
+/* ---------- Edit here: the song, where messages go ---------- */
+const CARD = {
+  song: "CS9OO0S5w2k",   // YouTube video id
+  songStart: 38,         // second to begin at: the lines just before the chorus
+  // URL that accepts a POST of {name, message, at} and answers {"ok":true}.
+  // Empty = preview: nothing is sent, and the page says so.
+  messageUrl: ""
+};
+</script>
+
+<main id="main">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="pop" aria-hidden="true"></canvas>
+  <div id="cover"><button id="open" type="button">แตะเพื่อเปิดการ์ด</button></div>
+  <header>
+    <h1>Happy New Year!</h1>
+    <p><span>ขอให้เจริญในหน้าที่การงาน</span> <span>สุขภาพแข็งแรง</span> <span>และพร้อมชนแก้ว</span><span>ฉลองทุกความสำเร็จ</span><span>ตลอดปี!</span></p>
+  </header>
+
+  <div class="stage" id="stage">
+    <img id="dad" src="images/dad.webp" width="1055" height="1070" alt="ชายสวมเสื้อโปโลสีกรมท่า ยิ้มและยื่นแก้วเบียร์มาชนแก้ว" draggable="false">
+    <img id="mug" src="images/mug.webp" width="520" height="640" alt="แก้วเบียร์ของคุณ" draggable="false">
+  </div>
+
+  <div class="reply" id="reply">
+    <div id="invite">
+      <button id="cheers" type="button">ชนแก้ว</button>
+      <p class="hint">แตะปุ่ม หรือลากแก้วของคุณเข้ามาชน</p>
+    </div>
+    <form id="form" hidden>
+      <label for="wish">ฝากคำอวยพรกลับ</label>
+      <textarea id="wish" maxlength="400" rows="3" required placeholder="พิมพ์ข้อความที่นี่"></textarea>
+      <label for="who">ชื่อของคุณ (ไม่ใส่ก็ได้)</label>
+      <input id="who" maxlength="60" autocomplete="name">
+      <div class="row">
+        <button id="send" type="submit">ส่งข้อความ</button>
+        <button class="line again" type="button">ชนแก้วอีกครั้ง</button>
+      </div>
+      <p id="err" role="alert" hidden></p>
+    </form>
+    <div class="sent" id="sent" role="status" hidden>
+      <h2 id="sentTitle"></h2>
+      <blockquote id="sentText"></blockquote>
+      <p id="sentNote"></p>
+      <div class="row">
+        <button class="again" type="button">ชนแก้วอีกครั้ง</button>
+        <button class="line" id="more" type="button">เขียนอีกข้อความ</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<section class="song" id="song" aria-label="เพลงประกอบ"><div id="player"></div></section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const stage = $("stage"), dad = $("dad"), mug = $("mug");
+
+/* ---------- The toast ---------- */
+// Positions are in photo units (--u = one unit). 0 = the two mugs touching.
+const REST = 75;
+const dadPose = (x, lean = 0) => `translateX(calc(var(--u)*${x})) rotate(${lean}deg)`;
+const mugPose = (x, lean = -8) => `translateX(calc(var(--u)*${x})) rotate(${lean}deg)`;
+const place = gap => { dad.style.transform = dadPose(-25); mug.style.transform = mugPose(gap); };
+place(REST);
+
+let busy = false;
+const move = (el, frames, ms) => el.animate(frames.map(([transform, offset, easing]) =>
+  ({transform, offset, easing: easing || "ease-in-out"})), {duration: ms});
+function impact(sound) {
+  const s = stage.getBoundingClientRect(), m = $("main").getBoundingClientRect(), u = s.height / 1050;
+  burst(s.left - m.left + 1037 * u, s.top - m.top + 372 * u, Math.min(230, m.width * .4), 34, 1.3);
+  popConfetti(s.left - m.left + 1037 * u, s.top - m.top + 372 * u);
+  if (!calm) for (const f of [-1, 1, -1, 1]) setTimeout(() => sideBurst(f), 120 + Math.random() * 700);
+  if (sound) ring();
+}
+function clink({from = REST, sound = true, entrance = false} = {}) {
+  if (busy) return Promise.resolve();
+  busy = true; place(REST);
+  if (calm) { impact(sound); busy = false; return Promise.resolve(); }
+  const far = innerWidth / (stage.offsetHeight / 1050), glide = "cubic-bezier(.15,.75,.3,1)";
+  const touching = from <= 1, ms = entrance ? 2300 : 950, hit = entrance ? .7 : touching ? .1 : .42;
+  const back = entrance ? .54 : .24;
+  const start = entrance
+    ? [[[dadPose(-far), 0, glide], [dadPose(-55, -2.5), back, "ease-in"]], [[mugPose(far), 0, glide], [mugPose(150, 4), back, "ease-in"]]]
+    : touching
+    ? [[[dadPose(-25), 0, "ease-in"]], [[mugPose(0), 0]]]
+    : [[[dadPose(-25), 0], [dadPose(-55, -2.5), back, "ease-in"]], [[mugPose(from), 0], [mugPose(150, 4), back, "ease-in"]]];
+  const end = (pose, away, lean, rest) => [[pose(away, lean), hit + (1 - hit) * .4], [rest, 1]];
+  setTimeout(() => impact(sound), ms * hit);
+  move(dad, [...start[0], [dadPose(0), hit, "ease-out"], ...end(dadPose, -40, -1, dadPose(-25))], ms);
+  return move(mug, [...start[1], [mugPose(0), hit, "ease-out"], ...end(mugPose, 110, -3, mugPose(REST))], ms)
+    .finished.catch(() => {}).then(() => { busy = false; });
+}
+
+/* ---------- Sound: a short glass ring, only after a tap ---------- */
+let audio;
+function ring() {
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const t = audio.currentTime;
+    [[2093, .16, 1.3], [3340, .09, .9], [5270, .05, .5], [2112, .08, 1.1]].forEach(([f, v, d]) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + d);
+    });
+  } catch {}
+}
+
+/* ---------- Visitor's toast ---------- */
+function openForm() {
+  $("invite").hidden = true;
+  if ($("sent").hidden) $("form").hidden = false;
+}
+async function toast(from) {
+  if (busy) return;
+  await clink({from});
+  const first = !$("invite").hidden;
+  openForm();
+  if (first) {
+    $("form").scrollIntoView({block: "nearest", behavior: calm ? "auto" : "smooth"});
+    if (matchMedia("(pointer:fine)").matches) $("wish").focus({preventScroll: true});
+  }
+}
+$("cheers").onclick = () => toast();
+document.querySelectorAll(".again").forEach(b => b.onclick = () => {
+  stage.scrollIntoView({block: "nearest", behavior: calm ? "auto" : "smooth"});
+  toast();
+});
+
+let drag = null;
+stage.addEventListener("pointerdown", e => {
+  if (busy || e.button) return;
+  drag = {x: e.clientX, gap: REST};
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener("pointermove", e => {
+  if (!drag) return;
+  drag.gap = Math.max(0, Math.min(330, REST + (e.clientX - drag.x) / (stage.offsetHeight / 1050)));
+  place(drag.gap);
+  if (drag.gap === 0) { drag = null; toast(0); }
+});
+stage.addEventListener("pointerup", () => { if (drag) { const g = drag.gap; drag = null; toast(Math.max(2, g)); } });
+stage.addEventListener("pointercancel", () => { drag = null; if (!busy) place(REST); });
+
+/* ---------- Message back ---------- */
+$("wish").addEventListener("input", openForm);
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const message = $("wish").value.trim(), name = $("who").value.trim();
+  $("err").hidden = true;
+  if (!message) { $("err").textContent = "กรุณาพิมพ์ข้อความก่อนส่ง"; $("err").hidden = false; $("wish").focus(); return; }
+  $("send").disabled = true;
+  try {
+    if (CARD.messageUrl) {
+      // text/plain keeps this a simple request, which form services and Google Apps Script accept.
+      const r = await fetch(CARD.messageUrl, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: JSON.stringify({name, message, at: new Date().toISOString()})});
+      if (!r.ok || !(await r.json()).ok) throw 0;
+    }
+    $("sentTitle").textContent = CARD.messageUrl ? "ส่งแล้ว ขอบคุณสำหรับคำอวยพร" : "ตัวอย่างข้อความของคุณ";
+    $("sentText").textContent = message + (name ? "\n" + name : "");
+    $("sentNote").textContent = "ข้อความนี้ยังไม่ถูกส่ง เพราะหน้านี้ยังไม่ได้เชื่อมที่รับข้อความ";
+    $("sentNote").hidden = !!CARD.messageUrl;
+    $("form").reset(); $("form").hidden = true; $("sent").hidden = false;
+    if (!calm) clink({sound: true});
+  } catch {
+    $("err").textContent = "ส่งไม่สำเร็จ ข้อความยังอยู่ กรุณาลองอีกครั้ง"; $("err").hidden = false;
+  }
+  $("send").disabled = false;
+};
+$("more").onclick = () => { $("sent").hidden = true; $("form").hidden = false; $("wish").focus(); };
+
+/* ---------- Fireworks, party lights and confetti ---------- */
+const COLORS = ["#ffd166", "#ff6f9c", "#4fd8d0", "#a98bff", "#ff9a52", "#8be06f", "#ffffff"];
+const any = a => a[Math.floor(Math.random() * a.length)];
+const cv = $("sky"), cx = cv.getContext("2d"), pv = $("pop"), px = pv.getContext("2d");
+let W = 0, H = 0, shells = [], next = 0, last = 0, bits = [];
+const stars = Array.from({length: 60}, () => [Math.random(), Math.random(), .5 + Math.random()]);
+const flakes = Array.from({length: 30}, () => ({x: Math.random(), y: Math.random(), v: .03 + Math.random() * .04, p: Math.random() * 6.28, c: any(COLORS), s: 5 + Math.random() * 4}));
+
+// A burst has an outer and an inner ring, each its own colour. rise > 0 sends a rocket up first.
+function burst(x, y, R, n, life, now = performance.now(), rise = 0) {
+  const turn = Math.random() * 6.28, a = any(COLORS), b = any(COLORS);
+  shells.push({x, y, R, life: life * 1000, born: now + rise, rise, a,
+    rays: Array.from({length: n}, (_, i) => [turn + i / n * 6.283, i % 2 ? .58 : 1, i % 2 ? b : a])});
+  if (calm) { shells = shells.slice(-5); draw(now); }
+}
+function sideBurst(side, now = performance.now()) {
+  const off = .24 + Math.random() * .22;               // mostly to the sides, clear of the words
+  burst(W * (.5 + side * off), H * (W < 700 ? .36 + Math.random() * .3 : .12 + Math.random() * .5), Math.max(56, Math.min(170, W * .17)) * (.7 + Math.random() * .6), 28, 2, now, 500);
+}
+function lights(now) {
+  const x0 = 15, x1 = W - 15, swags = Math.max(2, Math.round(W / 260)), w = (x1 - x0) / swags, dip = 26, per = 6;
+  cx.globalAlpha = .8; cx.strokeStyle = "#e2c27c"; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(x0, 15);
+  for (let i = 0; i < swags; i++) cx.quadraticCurveTo(x0 + w * (i + .5), 15 + dip * 2, x0 + w * (i + 1), 15);
+  cx.stroke();
+  for (let i = 0, k = 0; i < swags; i++) for (let j = 0; j < per; j++, k++) {
+    const t = (j + .5) / per, x = x0 + w * (i + t), y = 15 + 4 * dip * t * (1 - t) + 5;
+    const on = calm ? .9 : .6 + .4 * Math.sin(now / 420 + k * 1.9);
+    cx.fillStyle = COLORS[k % 6];
+    cx.globalAlpha = .22 * on; cx.beginPath(); cx.arc(x, y, 10, 0, 7); cx.fill();
+    cx.globalAlpha = .45 + .55 * on; cx.beginPath(); cx.ellipse(x, y, 3.6, 4.8, 0, 0, 7); cx.fill();
+  }
+}
+function paper(c, x, y, s, turn, color, alpha) {
+  c.save(); c.translate(x, y); c.rotate(turn); c.scale(1, Math.cos(turn * 1.7)); c.globalAlpha = alpha;
+  c.fillStyle = color; c.fillRect(-s / 2, -s / 3, s, s / 1.5); c.restore();
+}
+function draw(now) {
+  cx.clearRect(0, 0, W, H);
+  cx.fillStyle = "#fff";
+  for (const [x, y, r] of stars) { cx.globalAlpha = .18 + r * .2; cx.beginPath(); cx.arc(x * W, y * H, r, 0, 7); cx.fill(); }
+  cx.lineCap = "round";
+  if (!calm) shells = shells.filter(s => now - s.born < s.life);
+  for (const s of shells) {
+    if (!calm && now < s.born) {                       // rocket on its way up
+      const k = 1 - (s.born - now) / s.rise, y = s.y + (1 - k) ** 2 * H * .35;
+      cx.globalAlpha = .7; cx.strokeStyle = s.a; cx.lineWidth = 1.8;
+      cx.beginPath(); cx.moveTo(s.x, y); cx.lineTo(s.x, y + 22 * (1 - k) + 4); cx.stroke();
+      continue;
+    }
+    const t = calm ? .45 : (now - s.born) / s.life, out = k => 1 - (1 - Math.max(0, k)) ** 3;
+    const a = out(t), b = out(t * .66 - .04), fall = t * t * s.R * .3;
+    cx.globalAlpha = (1 - t) ** .8; cx.lineWidth = 1.9;
+    if (t < .16) { cx.save(); cx.globalAlpha = .5 * (1 - t / .16); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(s.x, s.y, s.R * .16, 0, 7); cx.fill(); cx.restore(); }
+    for (const [ang, len, color] of s.rays) {
+      const c = Math.cos(ang) * s.R * len, d = Math.sin(ang) * s.R * len;
+      cx.strokeStyle = cx.fillStyle = color;
+      cx.beginPath(); cx.moveTo(s.x + c * b, s.y + d * b + fall * .6); cx.lineTo(s.x + c * a, s.y + d * a + fall); cx.stroke();
+      cx.beginPath(); cx.arc(s.x + c * a, s.y + d * a + fall, 2.2, 0, 7); cx.fill();
+    }
+  }
+  for (const f of flakes) {
+    const y = calm ? f.y : (f.y + now / 1000 * f.v) % 1.05, sway = calm ? 0 : Math.sin(now / 1100 + f.p) * 14;
+    paper(cx, f.x * W + sway, y * H, f.s, f.p + (calm ? 0 : now / 900), f.c, .75);
+  }
+  lights(now);
+  cx.globalAlpha = 1;
+}
+function popConfetti(x, y) {
+  if (calm) return;
+  for (let i = 0; i < 70; i++) {
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = 170 + Math.random() * 330;
+    bits.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 1.5 + Math.random() * .9, s: 6 + Math.random() * 5, p: Math.random() * 6.28, c: any(COLORS)});
+  }
+  bits = bits.slice(-210);
+}
+function drawBits(dt) {
+  if (!bits.length) return;
+  px.clearRect(0, 0, W, H);
+  for (const b of bits) {
+    b.t += dt; b.vy += 520 * dt; b.vx *= 1 - 1.1 * dt; b.vy *= 1 - 1.1 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.t < b.life) paper(px, b.x, b.y, b.s, b.p + b.t * 7, b.c, Math.min(1, (b.life - b.t) * 2.5));
+  }
+  bits = bits.filter(b => b.t < b.life);
+  if (!bits.length) px.clearRect(0, 0, W, H);
+}
+function size() {
+  const d = Math.min(2, devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  for (const [c, g] of [[cv, cx], [pv, px]]) { c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  draw(performance.now());
+}
+const ro = new ResizeObserver(size); ro.observe(cv); size();
+let flank = 1;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (now > next) { flank = -flank; sideBurst(flank, now); next = now + 480 + Math.random() * 520; }
+  draw(now); drawBits(dt); requestAnimationFrame(loop);
+}
+if (calm) for (const [x, y, k] of [[.14, .3, .1], [.86, .42, .11], [.9, .2, .07]]) burst(W * x, H * y, Math.max(40, W * k), 28, 2);
+else requestAnimationFrame(loop);
+
+/* ---------- Song: YouTube's own player, started by the opening tap ---------- */
+let player, songReady = false;
+function songLink() {
+  const a = document.createElement("a");
+  a.href = "https://youtu.be/" + CARD.song + "?t=" + CARD.songStart; a.target = "_blank"; a.rel = "noopener"; a.textContent = "ฟังเพลงบน YouTube";
+  $("song").replaceChildren(a);
+}
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("player", {
+    videoId: CARD.song, width: 356, height: 200,
+    playerVars: {playsinline: 1, rel: 0, start: CARD.songStart},
+    events: {
+      // Ask for sound straight away. Where the browser allows it the card opens by itself;
+      // where it does not (most phones), the first tap anywhere opens it.
+      onReady() { songReady = true; player.playVideo(); },
+      onStateChange(e) {
+        if (e.data === 1) openCard();
+        if (e.data === 0) { player.seekTo(CARD.songStart, true); player.playVideo(); }
+      },
+      onError: songLink            // removed, or its owner does not allow embedding
+    }
+  });
+};
+const api = document.createElement("script");
+api.src = "https://www.youtube.com/iframe_api"; api.onerror = songLink;
+document.head.append(api);
+
+/* ---------- Opening ---------- */
+const pictures = Promise.all([dad, mug].map(i => i.decode().catch(() => {})));
+function openCard() {
+  if (document.body.classList.contains("open")) return;
+  dad.style.visibility = mug.style.visibility = "hidden";
+  document.body.classList.add("open");
+  pictures.then(() => {
+    dad.style.visibility = mug.style.visibility = "";
+    if (!calm) clink({entrance: true});
+  });
+}
+$("cover").onclick = () => { if (songReady) player.playVideo(); openCard(); };
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
