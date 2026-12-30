@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Happy New Year greeting</title>
-<meta name="claude:search" content="An interactive Thai New Year greeting card. A man in a navy polo slides in holding a beer mug and clinks it with the visitor's mug; the visitor taps or drags their mug to toast (ชนแก้ว), then types a wish back. Plays a song as it opens. Navy blue night sky with gold and white, glowing realistic fireworks, party lights and a confetti pop.">
+<meta name="claude:search" content="An interactive Thai New Year greeting card. A man in a navy polo slides in holding a beer mug and clinks it with the visitor's mug; the visitor taps or drags their mug to toast (ชนแก้ว), adds their own photo, saves a souvenir picture of the toast, and types a wish back. Plays a song as it opens. Navy blue night sky with gold and white, glowing realistic fireworks, party lights and a confetti pop.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600&family=Trirong:wght@400;500;600&display=swap">
 <style>
 :root{--navy:#0b1b42;--deep:#071230;--gold:#e2c27c;--pale:#f6e7bf;--white:#fff;--u:clamp(.2px,min(calc((100svh - 466px)/1050),calc((100vw - 40px)/1430)),.56px)}
@@ -31,6 +31,20 @@ header p span{display:inline-block}
 @media(min-width:760px){:root{--u:clamp(.2px,calc((100svh - 466px)/1050),.56px)}.stage{left:calc(var(--u)*30)}}
 @media(min-width:1160px){:root{--u:clamp(.2px,calc((100svh - 356px)/1050),.6px)}}
 
+#face{position:absolute;left:calc(var(--u)*1078);top:calc(var(--u)*-24);width:calc(var(--u)*345);aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:2px dashed var(--gold);background:#071230b8;color:var(--pale);font-size:clamp(13px,calc(var(--u)*46),20px);line-height:1.3}
+#face:hover{background:#071230}
+#face canvas{position:static;display:none;width:100%;height:100%;border-radius:50%}
+#face.on{border:3px solid var(--gold);box-shadow:0 0 0 2px var(--deep),0 6px 18px #0007}
+#face.on span{display:none}#face.on canvas{display:block}
+dialog{width:min(92vw,400px);max-height:94svh;overflow:auto;border:1px solid var(--gold);border-radius:16px;background:var(--navy);color:#fff;padding:18px;text-align:center}
+dialog::backdrop{background:#030816d9}
+dialog h2{margin:0 0 12px;font-size:20px;line-height:1.4}
+dialog p{margin:10px 0 14px;font-size:15px;color:#d5def5}
+#crop{position:static;display:block;width:min(100%,280px);height:auto;aspect-ratio:1;margin:0 auto;border-radius:50%;outline:3px solid var(--gold);cursor:grab;touch-action:none;pointer-events:auto}
+#zoom{padding:0;margin:14px auto 0;width:min(100%,280px);height:44px;accent-color:var(--gold);background:none;border:0}
+#shot img{display:block;width:auto;max-width:100%;max-height:60svh;margin:0 auto;border-radius:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:10px}
+.acts button{padding-inline:22px}
 .reply{width:min(100%,460px)}
 button{font:600 17px/1.2 Trirong,"Noto Serif Thai",serif;min-height:48px;padding:10px 30px;border-radius:99px;border:1px solid var(--gold);cursor:pointer;background:var(--gold);color:var(--deep)}
 button:hover{background:var(--pale)}
@@ -38,7 +52,7 @@ button.line{background:none;color:var(--gold)}
 button.line:hover{background:#e2c27c22}
 button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
-.hint{margin:10px 0 0;font-size:15px;color:#d5def5}
+.hint{margin:0;font-size:15px;color:#d5def5}
 form,.sent{background:#fff;color:var(--navy);border-radius:14px;padding:18px;text-align:start;box-shadow:0 0 0 1px var(--gold),0 14px 40px #0006;animation:up .5s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 label{display:block;font-weight:600;font-size:16px;margin-bottom:4px}
@@ -94,12 +108,16 @@ const CARD = {
   <div class="stage" id="stage">
     <img id="dad" src="images/dad.webp" width="1055" height="1070" alt="ชายสวมเสื้อโปโลสีกรมท่า ยิ้มและยื่นแก้วเบียร์มาชนแก้ว" draggable="false">
     <img id="mug" src="images/mug.webp" width="520" height="640" alt="แก้วเบียร์ของคุณ" draggable="false">
+    <button id="face" type="button" aria-label="เพิ่มรูปของคุณ"><span>เพิ่มรูป<br>ของคุณ</span><canvas id="facePic" width="600" height="600"></canvas></button>
   </div>
 
   <div class="reply" id="reply">
-    <div id="invite">
+    <div class="acts">
       <button id="cheers" type="button">ชนแก้ว</button>
-      <p class="hint">แตะปุ่ม หรือลากแก้วของคุณเข้ามาชน</p>
+      <button id="shoot" class="line" type="button">ถ่ายรูปชนแก้วด้วยกัน</button>
+    </div>
+    <div id="invite">
+      <p class="hint" id="hintText">แตะปุ่ม หรือลากแก้วของคุณเข้ามาชน</p>
     </div>
     <form id="form" hidden>
       <label for="wish">ฝากคำอวยพรกลับ</label>
@@ -123,6 +141,21 @@ const CARD = {
     </div>
   </div>
 </main>
+
+<input id="pick" type="file" accept="image/*" hidden aria-label="เลือกรูปของคุณ">
+<dialog id="edit" aria-labelledby="editTitle">
+  <h2 id="editTitle">จัดใบหน้าให้อยู่ในวงกลม</h2>
+  <canvas id="crop" width="600" height="600"></canvas>
+  <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="ขยายรูป">
+  <p>ลากรูปเพื่อเลื่อน รูปอยู่ในเครื่องของคุณเท่านั้น ไม่ถูกส่งไปที่ใด</p>
+  <div class="row"><button id="useFace" type="button">ใช้รูปนี้</button><button id="otherFace" class="line" type="button">เลือกรูปอื่น</button></div>
+</dialog>
+<dialog id="shot" aria-labelledby="shotTitle">
+  <h2 id="shotTitle">รูปชนแก้วของเรา</h2>
+  <img id="shotImg" alt="รูปชนแก้วฉลองปีใหม่ด้วยกัน">
+  <p id="shotNote">แตะปุ่มเพื่อบันทึก หรือกดค้างที่รูป</p>
+  <div class="row"><button id="save" type="button">บันทึกหรือแชร์</button><button id="closeShot" class="line" type="button">ปิด</button></div>
+</dialog>
 
 <section class="song" id="song" aria-label="เพลงประกอบ"><div id="player"></div></section>
 
@@ -186,7 +219,7 @@ function ring() {
 
 /* ---------- Visitor's toast ---------- */
 function openForm() {
-  $("invite").hidden = true;
+  $("invite").hidden = $("cheers").hidden = true;
   if ($("sent").hidden) $("form").hidden = false;
 }
 async function toast(from) {
@@ -251,8 +284,8 @@ $("more").onclick = () => { $("sent").hidden = true; $("form").hidden = false; $
 /* ---------- Fireworks, party lights and confetti ---------- */
 const COLORS = ["#ffd166", "#ff6f9c", "#4fd8d0", "#a98bff", "#ff9a52", "#8be06f", "#ffffff"];
 const any = a => a[Math.floor(Math.random() * a.length)];
-const cv = $("sky"), cx = cv.getContext("2d"), pv = $("pop"), px = pv.getContext("2d");
-let W = 0, H = 0, shells = [], next = 0, last = 0, bits = [];
+const cv = $("sky"), sky = cv.getContext("2d"), pv = $("pop"), px = pv.getContext("2d");
+let cx = sky, W = 0, H = 0, shells = [], next = 0, last = 0, bits = [];
 const stars = Array.from({length: 60}, () => [Math.random(), Math.random(), .5 + Math.random()]);
 // Each kind: how many sparks, how long it lives (s), how far it droops, how long its trails are.
 const KINDS = {
@@ -291,15 +324,15 @@ function sideBurst(side, now = performance.now()) {
     H * (phone ? .37 + Math.random() * .26 : .15 + Math.random() * .42),
     Math.max(74, Math.min(235, W * .18)) * (.72 + Math.random() * .5), 600, -1, now);
 }
-function drawShell(s, now) {
-  if (!calm && s.rise && now < s.born) {                         // rocket on its way up
+function drawShell(s, now, at) {
+  if (at === undefined && !calm && s.rise && now < s.born) {                         // rocket on its way up
     const k = 1 - (s.born - now) / s.rise, y = s.y + (1 - k) ** 2 * H * .38, len = 34 * (1 - k) + 5;
     const g = cx.createLinearGradient(0, y, 0, y + len);
     g.addColorStop(0, "rgba(255,236,190,.95)"); g.addColorStop(1, "rgba(255,170,70,0)");
     cx.strokeStyle = g; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(s.x, y); cx.lineTo(s.x + 1, y + len); cx.stroke();
     return;
   }
-  const t = calm ? .38 : Math.max(0, now - s.born) / s.ms, [col, hot] = s.colors, {x, y, R, dirs, n} = s;
+  const t = at !== undefined ? at : calm ? .38 : Math.max(0, now - s.born) / s.ms, [col, hot] = s.colors, {x, y, R, dirs, n} = s;
   const out = k => 1 - (1 - Math.max(0, k)) ** 4, sink = k => Math.max(0, k) ** 2 * R * s.drop * 1.6;
   const fade = t < .5 ? 1 : ((1 - t) / .5) ** 1.3, a = out(t), reach = Math.max(8, R * a);
   // lit smoke, and the flash as it opens
@@ -382,7 +415,7 @@ function drawBits(dt) {
 function size() {
   const d = Math.min(2, devicePixelRatio || 1);
   W = cv.clientWidth; H = cv.clientHeight;
-  for (const [c, g] of [[cv, cx], [pv, px]]) { c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  for (const [c, g] of [[cv, sky], [pv, px]]) { c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
   draw(performance.now());
 }
 const ro = new ResizeObserver(size); ro.observe(cv); size();
@@ -396,6 +429,108 @@ function loop(now) {
 }
 if (calm) { fire("peony", W * .14, H * .42, Math.max(60, W * .12)); fire("gold", W * .86, H * .46, Math.max(64, W * .13)); }
 else requestAnimationFrame(loop);
+
+/* ---------- The visitor's face: read, cropped and kept on this device only ---------- */
+let photo = null, view = {x: 0, y: 0}, hasFace = false, wantShot = false, shotBlob = null;
+const crop = $("crop"), cc = crop.getContext("2d");
+$("face").addEventListener("pointerdown", e => e.stopPropagation());
+$("face").onclick = () => { wantShot = false; $("pick").click(); };
+$("otherFace").onclick = () => $("pick").click();
+$("pick").onchange = async () => {
+  const file = $("pick").files[0]; $("pick").value = "";
+  if (!file) return;
+  const im = new Image(), url = URL.createObjectURL(file);
+  im.src = url;
+  try { await im.decode(); } catch { URL.revokeObjectURL(url); note("เปิดรูปนี้ไม่ได้ กรุณาเลือกรูปอื่น"); return; }
+  photo = im; view = {x: 0, y: 0}; $("zoom").value = zoomWas = 1; drawCrop();
+  if (!$("edit").open) $("edit").showModal();
+};
+function note(text) { $("hintText").textContent = text; $("invite").hidden = false; }
+function drawCrop() {
+  const k = 600 / Math.min(photo.naturalWidth, photo.naturalHeight) * $("zoom").value;
+  const w = photo.naturalWidth * k, h = photo.naturalHeight * k;
+  view.x = Math.max(300 - w / 2, Math.min(w / 2 - 300, view.x)); view.y = Math.max(300 - h / 2, Math.min(h / 2 - 300, view.y));
+  cc.fillStyle = "#fff"; cc.fillRect(0, 0, 600, 600);
+  cc.drawImage(photo, 300 + view.x - w / 2, 300 + view.y - h / 2, w, h);
+}
+let zoomWas = 1;
+$("zoom").oninput = () => { const z = +$("zoom").value; view.x *= z / zoomWas; view.y *= z / zoomWas; zoomWas = z; drawCrop(); };
+let hold = null;
+crop.onpointerdown = e => { zoomWas = +$("zoom").value; hold = [e.clientX, e.clientY]; crop.setPointerCapture(e.pointerId); };
+crop.onpointermove = e => {
+  if (!hold) return;
+  const k = 600 / crop.clientWidth;
+  view.x += (e.clientX - hold[0]) * k; view.y += (e.clientY - hold[1]) * k; hold = [e.clientX, e.clientY]; drawCrop();
+};
+crop.onpointerup = crop.onpointercancel = () => { hold = null; };
+$("useFace").onclick = () => {
+  const c = $("facePic").getContext("2d"); c.clearRect(0, 0, 600, 600); c.drawImage(crop, 0, 0);
+  hasFace = true; $("face").classList.add("on"); $("face").setAttribute("aria-label", "เปลี่ยนรูปของคุณ");
+  $("edit").close();
+  if (wantShot) { wantShot = false; shoot(); } else clink();
+};
+
+/* ---------- Souvenir picture ---------- */
+$("shoot").onclick = () => { if (hasFace) shoot(); else { wantShot = true; $("pick").click(); } };
+async function shoot() {
+  await clink();
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1190;
+  try {
+    await Promise.all([document.fonts.load('600 104px "Bodoni Moda"'), document.fonts.load("44px Trirong", "ขอ"), pictures]);
+    drawSouvenir(c);
+    shotBlob = await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(), "image/jpeg", .92));
+  } catch { note("สร้างรูปไม่สำเร็จ กรุณาลองอีกครั้ง"); return; }
+  if ($("shotImg").src) URL.revokeObjectURL($("shotImg").src);
+  $("shotImg").src = URL.createObjectURL(shotBlob);
+  $("shotNote").textContent = "แตะปุ่มเพื่อบันทึก หรือกดค้างที่รูป";
+  $("shot").showModal();
+}
+function drawSouvenir(c) {
+  const g = c.getContext("2d"), keep = [cx, W, H, shells], floor = 1166, u = .72, L = 32, T = floor - 1050 * u;
+  const at = (x, y) => [L + x * u, T + y * u];
+  const bg = g.createRadialGradient(540, 740, 0, 540, 740, 900);
+  bg.addColorStop(0, "#1d3b80"); bg.addColorStop(.6, "#0b1b42"); bg.addColorStop(1, "#071230");
+  g.fillStyle = bg; g.fillRect(0, 0, 1080, 1190);
+  try {
+    cx = g; W = 1080; H = 1190; shells = []; g.lineCap = g.lineJoin = "round";
+    if (!calm) for (const [k, x, y, R, h] of [["gold", 120, 480, 170, -1], ["peony", 950, 430, 150, 0], ["peony", 620, 470, 130, 1], ["palm", 420, 400, 120, -1], ["stars", 800, 860, 170, 2], ["willow", 90, 800, 150, 4]]) fire(k, x, y, R, 0, h);
+    else shells = keep[3].slice();
+    g.globalCompositeOperation = "lighter";
+    for (const s of shells) drawShell(s, 0, .36);
+    g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+    // disc
+    g.save(); g.beginPath(); g.rect(0, 0, 1080, floor); g.clip();
+    const [dx, dy] = at(615, 820), dr = 710 * u, disc = g.createRadialGradient(dx - 40, dy - 60, 0, dx, dy, dr);
+    disc.addColorStop(0, "#a9c4ffa8"); disc.addColorStop(.5, "#6f97ec80"); disc.addColorStop(1, "#2f55aa50");
+    g.fillStyle = disc; g.beginPath(); g.arc(dx, dy, dr, 0, 7); g.fill(); g.strokeStyle = "#e2c27c"; g.lineWidth = 2; g.stroke();
+    fire("peony", ...at(1037, 350), 120, 0, 0); g.globalCompositeOperation = "lighter"; drawShell(shells.pop(), 0, .16); g.globalCompositeOperation = "source-over";
+    g.drawImage(dad, ...at(0, 0), 1055 * u, 1070 * u);
+    const [mx, my] = at(1070 + 260 * .33, 338 + 320 * .97);
+    g.translate(mx, my); g.rotate(-8 * Math.PI / 180); g.drawImage(mug, -260 * .33 * u, -320 * .97 * u, 260 * u, 320 * u); g.restore();
+    if (hasFace) {
+      const [fx, fy] = at(1205, 130), fr = 180 * u;
+      g.save(); g.beginPath(); g.arc(fx, fy, fr, 0, 7); g.clip(); g.drawImage($("facePic"), fx - fr, fy - fr, fr * 2, fr * 2); g.restore();
+      g.beginPath(); g.arc(fx, fy, fr, 0, 7); g.strokeStyle = "#e2c27c"; g.lineWidth = 7; g.stroke();
+    }
+    for (let i = 0; i < 46; i++) { const a = Math.random() * 6.28, q = 60 + Math.random() * 210, [bx, by] = at(1037, 330); paper(g, bx + Math.cos(a) * q, by + Math.sin(a) * q * .8, 12, Math.random() * 6, any(COLORS), .95); }
+    g.strokeStyle = "#e2c27c"; g.lineWidth = 3; g.strokeRect(24, 24, 1032, 1142);
+    g.save(); g.translate(9, 9); W = 1062; lights(420 * 1.57); g.restore(); g.globalAlpha = 1;
+    // words
+    g.textAlign = "center"; g.fillStyle = g.strokeStyle = "#e2c27c"; g.lineWidth = 2;
+    g.font = '600 104px "Bodoni Moda", Didot, serif'; g.fillText("Happy New Year!", 540, 180); g.strokeText("Happy New Year!", 540, 180);
+    g.fillStyle = "#fff"; g.shadowColor = "#071230"; g.shadowBlur = 14; g.font = '43px Trirong, "Noto Serif Thai", serif';
+    g.fillText("ขอให้เจริญในหน้าที่การงาน สุขภาพแข็งแรง", 540, 258); g.fillText("และพร้อมชนแก้วฉลองทุกความสำเร็จตลอดปี!", 540, 322); g.shadowBlur = 0;
+  } finally { [cx, W, H, shells] = keep; }
+}
+$("save").onclick = async () => {
+  const file = new File([shotBlob], "happy-new-year.jpg", {type: "image/jpeg"});
+  if (navigator.canShare?.({files: [file]})) {
+    try { await navigator.share({files: [file]}); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = $("shotImg").src; a.download = file.name; document.body.append(a); a.click(); a.remove();
+  $("shotNote").textContent = "ถ้ารูปไม่ถูกบันทึก ให้กดค้างที่รูปแล้วเลือกบันทึก";
+};
+$("closeShot").onclick = () => $("shot").close();
 
 /* ---------- Song: YouTube's own player, started by the opening tap ---------- */
 let player, songReady = false;
