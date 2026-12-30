@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Happy New Year greeting</title>
-<meta name="claude:search" content="An interactive Thai New Year greeting card. A man in a navy polo slides in holding a beer mug and clinks it with the visitor's mug; the visitor taps or drags their mug to toast (ชนแก้ว), then types a wish back. Plays a song as it opens. Navy blue night sky with gold and white, colourful fireworks, party lights and confetti.">
+<meta name="claude:search" content="An interactive Thai New Year greeting card. A man in a navy polo slides in holding a beer mug and clinks it with the visitor's mug; the visitor taps or drags their mug to toast (ชนแก้ว), then types a wish back. Plays a song as it opens. Navy blue night sky with gold and white, glowing realistic fireworks, party lights and a confetti pop.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600&family=Trirong:wght@400;500;600&display=swap">
 <style>
 :root{--navy:#0b1b42;--deep:#071230;--gold:#e2c27c;--pale:#f6e7bf;--white:#fff;--u:clamp(.2px,min(calc((100svh - 466px)/1050),calc((100vw - 40px)/1430)),.56px)}
@@ -23,7 +23,7 @@ header p span{display:inline-block}
 
 .stage{width:calc(var(--u)*1430);height:calc(var(--u)*1050);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;clip-path:inset(-100vh -100vw 0)}
 .stage:active{cursor:grabbing}
-.stage::before{content:"";position:absolute;left:43%;bottom:calc(var(--u)*-480);width:calc(var(--u)*1420);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 50% 50%,#b9ceffc0,#6f97ec80 40%,#3f68c240 75%),repeating-conic-gradient(from 4deg,#ff6f9c66 0 9deg,#ffd16655 9deg 18deg,#4fd8d055 18deg 27deg,#9b7bff66 27deg 36deg)}
+.stage::before{content:"";position:absolute;left:43%;bottom:calc(var(--u)*-480);width:calc(var(--u)*1420);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 45% 42%,#a9c4ffa8,#6f97ec80 42%,#2f55aa59 78%,#2f55aa40)}
 .stage::after{content:"";position:absolute;inset:auto -100vw 0;height:2px;background:var(--gold)}
 .stage img{position:absolute;height:auto;display:block;max-width:none;pointer-events:none}
 #dad{left:0;top:0;width:calc(var(--u)*1055);transform-origin:27% 100%}
@@ -145,7 +145,7 @@ const move = (el, frames, ms) => el.animate(frames.map(([transform, offset, easi
   ({transform, offset, easing: easing || "ease-in-out"})), {duration: ms});
 function impact(sound) {
   const s = stage.getBoundingClientRect(), m = $("main").getBoundingClientRect(), u = s.height / 1050;
-  burst(s.left - m.left + 1037 * u, s.top - m.top + 372 * u, Math.min(230, m.width * .4), 34, 1.3);
+  fire("peony", s.left - m.left + 1037 * u, s.top - m.top + 372 * u, Math.min(230, m.width * .36), 0, 0);
   popConfetti(s.left - m.left + 1037 * u, s.top - m.top + 372 * u);
   if (!calm) for (const f of [-1, 1, -1, 1]) setTimeout(() => sideBurst(f), 120 + Math.random() * 700);
   if (sound) ring();
@@ -254,18 +254,83 @@ const any = a => a[Math.floor(Math.random() * a.length)];
 const cv = $("sky"), cx = cv.getContext("2d"), pv = $("pop"), px = pv.getContext("2d");
 let W = 0, H = 0, shells = [], next = 0, last = 0, bits = [];
 const stars = Array.from({length: 60}, () => [Math.random(), Math.random(), .5 + Math.random()]);
-const flakes = Array.from({length: 30}, () => ({x: Math.random(), y: Math.random(), v: .03 + Math.random() * .04, p: Math.random() * 6.28, c: any(COLORS), s: 5 + Math.random() * 4}));
+// Each kind: how many sparks, how long it lives (s), how far it droops, how long its trails are.
+const KINDS = {
+  peony:  {n: 150, life: 2.3, drop: .16, tail: .42},
+  gold:   {n: 170, life: 2.9, drop: .3,  tail: .75},
+  willow: {n: 90,  life: 3.4, drop: .85, tail: .3},
+  palm:   {n: 330, life: 2.8, drop: .32, tail: 0},
+  stars:  {n: 170, life: 2.7, drop: .22, tail: 0}
+};
+// [trail, hot tip]
+const HUES = [["255,38,84", "255,214,222"], ["74,72,255", "222,220,255"], ["176,70,255", "244,220,255"], ["255,70,170", "255,222,242"], ["40,190,255", "218,246,255"], ["60,225,150", "222,255,238"]];
+const GOLD = ["255,158,44", "255,240,196"];
+let quality = innerWidth < 700 ? .7 : 1, slow = 0;
 
-// A burst has an outer and an inner ring, each its own colour. rise > 0 sends a rocket up first.
-function burst(x, y, R, n, life, now = performance.now(), rise = 0) {
-  const turn = Math.random() * 6.28, a = any(COLORS), b = any(COLORS);
-  shells.push({x, y, R, life: life * 1000, born: now + rise, rise, a,
-    rays: Array.from({length: n}, (_, i) => [turn + i / n * 6.283, i % 2 ? .58 : 1, i % 2 ? b : a])});
-  if (calm) { shells = shells.slice(-5); draw(now); }
+function fire(kind, x, y, R, rise = 0, hue = -1, now = performance.now()) {
+  const k = KINDS[kind], n = Math.round(k.n * quality), dirs = new Float32Array(n * 3);
+  const arms = Array.from({length: 11}, (_, i) => i / 11 * 6.283 + Math.random() * .35);
+  for (let i = 0; i < n; i++) {
+    let c, d;
+    if (kind === "palm") {                             // glitter gathered along thick arms
+      const a = arms[i % 11], far = .15 + .85 * Math.sqrt(Math.random()), off = (Math.random() - .5) * .2 * far;
+      c = Math.cos(a) * far - Math.sin(a) * off; d = Math.sin(a) * far + Math.cos(a) * off;
+    } else {                                           // a ball of sparks seen from the ground
+      const z = Math.random() * 2 - 1, a = Math.random() * 6.283, flat = Math.sqrt(1 - z * z) * (.9 + Math.random() * .16);
+      c = Math.cos(a) * flat; d = Math.sin(a) * flat;
+    }
+    dirs[i * 3] = c * R; dirs[i * 3 + 1] = d * R; dirs[i * 3 + 2] = Math.random() * 6.283;
+  }
+  const colors = kind === "gold" || kind === "palm" ? GOLD : hue < 0 ? any(HUES) : HUES[hue];
+  shells.push({...k, kind, x, y, R, rise, n, dirs, colors, born: now + rise, ms: k.life * 1000});
+  if (calm) draw(now);
 }
 function sideBurst(side, now = performance.now()) {
-  const off = .24 + Math.random() * .22;               // mostly to the sides, clear of the words
-  burst(W * (.5 + side * off), H * (W < 700 ? .36 + Math.random() * .3 : .12 + Math.random() * .5), Math.max(56, Math.min(170, W * .17)) * (.7 + Math.random() * .6), 28, 2, now, 500);
+  const phone = W < 700, off = phone ? .2 + Math.random() * .26 : .24 + Math.random() * .22;
+  fire(any(["peony", "peony", "peony", "gold", "gold", "willow", "palm", "stars"]), W * (.5 + side * off),
+    H * (phone ? .37 + Math.random() * .26 : .15 + Math.random() * .42),
+    Math.max(74, Math.min(235, W * .18)) * (.72 + Math.random() * .5), 600, -1, now);
+}
+function drawShell(s, now) {
+  if (!calm && s.rise && now < s.born) {                         // rocket on its way up
+    const k = 1 - (s.born - now) / s.rise, y = s.y + (1 - k) ** 2 * H * .38, len = 34 * (1 - k) + 5;
+    const g = cx.createLinearGradient(0, y, 0, y + len);
+    g.addColorStop(0, "rgba(255,236,190,.95)"); g.addColorStop(1, "rgba(255,170,70,0)");
+    cx.strokeStyle = g; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(s.x, y); cx.lineTo(s.x + 1, y + len); cx.stroke();
+    return;
+  }
+  const t = calm ? .38 : Math.max(0, now - s.born) / s.ms, [col, hot] = s.colors, {x, y, R, dirs, n} = s;
+  const out = k => 1 - (1 - Math.max(0, k)) ** 4, sink = k => Math.max(0, k) ** 2 * R * s.drop * 1.6;
+  const fade = t < .5 ? 1 : ((1 - t) / .5) ** 1.3, a = out(t), reach = Math.max(8, R * a);
+  // lit smoke, and the flash as it opens
+  const puff = cx.createRadialGradient(x, y, 0, x, y, R * 1.25), glow = t < .08 ? .6 : .3 * fade;
+  puff.addColorStop(0, `rgba(${col},${glow})`); puff.addColorStop(.5, `rgba(${col},${glow * .35})`); puff.addColorStop(1, `rgba(${col},0)`);
+  cx.fillStyle = puff; cx.fillRect(x - R * 1.25, y - R * 1.25, R * 2.5, R * 2.5);
+
+  if (s.tail) {
+    const back = t * (1 - s.tail) - .015, b = out(back), fa = sink(t), fb = sink(back), mid = out((t + back) / 2), fm = sink((t + back) / 2);
+    const g = cx.createRadialGradient(x, y + fa * .5, 0, x, y + fa * .5, reach * 1.08);
+    g.addColorStop(0, `rgba(${col},${.25 * fade})`); g.addColorStop(.55, `rgba(${col},${.85 * fade})`); g.addColorStop(1, `rgba(${hot},${fade})`);
+    cx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const c = dirs[i * 3], d = dirs[i * 3 + 1];
+      cx.moveTo(x + c * b, y + d * b + fb); cx.quadraticCurveTo(x + c * mid, y + d * mid + fm, x + c * a, y + d * a + fa);
+    }
+    cx.strokeStyle = `rgba(${col},${.2 * fade})`; cx.lineWidth = 4.5; cx.stroke();
+    cx.strokeStyle = g; cx.lineWidth = s.kind === "gold" ? 1 : 1.35; cx.stroke();
+  }
+  // sparks: glowing dots at the tips, twinkling as they die
+  const glitter = !s.tail, late = t > .45, drop = sink(t), big = glitter ? 1.5 : 1.25;
+  for (const [style, size] of [[`rgba(${col},${.3 * fade})`, big * 2.8], [`rgba(${hot},${fade})`, big]]) {
+    cx.fillStyle = style; cx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const p = dirs[i * 3 + 2];
+      if ((glitter || late) && !calm && Math.sin(now / 55 + p * 9) < -.1) continue;
+      const w = size * (.65 + .1 * p), px0 = x + dirs[i * 3] * a, py0 = y + dirs[i * 3 + 1] * a + drop;
+      cx.moveTo(px0 + w, py0); cx.arc(px0, py0, w, 0, 6.283);
+    }
+    cx.fill();
+  }
 }
 function lights(now) {
   const x0 = 15, x1 = W - 15, swags = Math.max(2, Math.round(W / 260)), w = (x1 - x0) / swags, dip = 26, per = 6;
@@ -288,30 +353,11 @@ function draw(now) {
   cx.clearRect(0, 0, W, H);
   cx.fillStyle = "#fff";
   for (const [x, y, r] of stars) { cx.globalAlpha = .18 + r * .2; cx.beginPath(); cx.arc(x * W, y * H, r, 0, 7); cx.fill(); }
-  cx.lineCap = "round";
-  if (!calm) shells = shells.filter(s => now - s.born < s.life);
-  for (const s of shells) {
-    if (!calm && now < s.born) {                       // rocket on its way up
-      const k = 1 - (s.born - now) / s.rise, y = s.y + (1 - k) ** 2 * H * .35;
-      cx.globalAlpha = .7; cx.strokeStyle = s.a; cx.lineWidth = 1.8;
-      cx.beginPath(); cx.moveTo(s.x, y); cx.lineTo(s.x, y + 22 * (1 - k) + 4); cx.stroke();
-      continue;
-    }
-    const t = calm ? .45 : (now - s.born) / s.life, out = k => 1 - (1 - Math.max(0, k)) ** 3;
-    const a = out(t), b = out(t * .66 - .04), fall = t * t * s.R * .3;
-    cx.globalAlpha = (1 - t) ** .8; cx.lineWidth = 1.9;
-    if (t < .16) { cx.save(); cx.globalAlpha = .5 * (1 - t / .16); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(s.x, s.y, s.R * .16, 0, 7); cx.fill(); cx.restore(); }
-    for (const [ang, len, color] of s.rays) {
-      const c = Math.cos(ang) * s.R * len, d = Math.sin(ang) * s.R * len;
-      cx.strokeStyle = cx.fillStyle = color;
-      cx.beginPath(); cx.moveTo(s.x + c * b, s.y + d * b + fall * .6); cx.lineTo(s.x + c * a, s.y + d * a + fall); cx.stroke();
-      cx.beginPath(); cx.arc(s.x + c * a, s.y + d * a + fall, 2.2, 0, 7); cx.fill();
-    }
-  }
-  for (const f of flakes) {
-    const y = calm ? f.y : (f.y + now / 1000 * f.v) % 1.05, sway = calm ? 0 : Math.sin(now / 1100 + f.p) * 14;
-    paper(cx, f.x * W + sway, y * H, f.s, f.p + (calm ? 0 : now / 900), f.c, .75);
-  }
+  cx.globalAlpha = 1; cx.lineCap = "round"; cx.lineJoin = "round";
+  if (!calm) shells = shells.filter(s => now - s.born < s.ms);
+  cx.globalCompositeOperation = "lighter";
+  for (const s of shells) drawShell(s, now);
+  cx.globalCompositeOperation = "source-over";
   lights(now);
   cx.globalAlpha = 1;
 }
@@ -343,10 +389,12 @@ const ro = new ResizeObserver(size); ro.observe(cv); size();
 let flank = 1;
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
-  if (now > next) { flank = -flank; sideBurst(flank, now); next = now + 480 + Math.random() * 520; }
+  slow += ((dt > .03 ? 1 : 0) - slow) * .02;          // ease off on phones that struggle
+  if (slow > .5) { quality = Math.max(.35, quality * .8); slow = 0; }
+  if (now > next) { flank = -flank; sideBurst(flank, now); next = now + 360 + Math.random() * 460; }
   draw(now); drawBits(dt); requestAnimationFrame(loop);
 }
-if (calm) for (const [x, y, k] of [[.14, .3, .1], [.86, .42, .11], [.9, .2, .07]]) burst(W * x, H * y, Math.max(40, W * k), 28, 2);
+if (calm) { fire("peony", W * .14, H * .42, Math.max(60, W * .12)); fire("gold", W * .86, H * .46, Math.max(64, W * .13)); }
 else requestAnimationFrame(loop);
 
 /* ---------- Song: YouTube's own player, started by the opening tap ---------- */
